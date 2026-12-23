@@ -1,0 +1,9 @@
+<resources>
+    <color name="background">#0b0b1a</color>
+    <color name="icon_background">#1f98ff</color>
+    <style name="Theme.Mzika" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

@@ -230,7 +230,7 @@ input, select { width: 100%; }
   .fields { grid-template-columns: minmax(0, 1fr); }
   #go { width: 100%; }
   #layout { grid-template-columns: minmax(0, 1fr); }
-  #screen { flex: none; height: 180px; }
+  #screen { flex: none; height: 150px; }
   #side { min-height: 260px; }
   #songs { overflow: visible; }
   #deck { position: sticky; bottom: 0; }

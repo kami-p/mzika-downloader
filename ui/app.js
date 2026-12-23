@@ -58,21 +58,27 @@ function render(s) {
   if (s.running) timer = setTimeout(poll, 700);
 }
 
-async function poll() {
-  try { render(await (await fetch('/api/state')).json()); }
-  catch { $('jobError').textContent = 'Lost contact with the app. Is it still running?'; timer = setTimeout(poll, 3000); }
-}
-
-async function post(path, body) {
-  const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+// The desktop app answers over HTTP; the Android app through MzikaAndroid.
+async function request(path, body) {
+  if (window.MzikaAndroid) {
+    const data = JSON.parse(MzikaAndroid.request(path, JSON.stringify(body || {})));
+    if (data.refused) throw new Error(data.error);
+    return data;
+  }
+  const r = await fetch(path, body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const data = await r.json();
   if (!r.ok) throw new Error(data.error || 'Request refused.');
   return data;
 }
 
+async function poll() {
+  try { render(await request('/api/state')); }
+  catch { $('jobError').textContent = 'Lost contact with the app. Is it still running?'; timer = setTimeout(poll, 3000); }
+}
+
 async function command(path, body) {
   $('formError').textContent = '';
-  try { render(await post(path, body)); }
+  try { render(await request(path, body)); }
   catch (e) { $('formError').textContent = e instanceof TypeError ? 'Could not reach the app. Is it still running?' : e.message; }
 }
 
@@ -83,7 +89,8 @@ $('form').addEventListener('submit', e => {
 $('stop').addEventListener('click', () => command('/api/stop', {}));
 $('theme').addEventListener('click', () => {
   setTheme(THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]);
-  post('/api/theme', { theme }).catch(() => {});
+  const background = getComputedStyle(document.body).getPropertyValue('--bg').trim();
+  request('/api/theme', { theme, background }).catch(() => {});
 });
 
 // Only the desktop window can open a folder picker.
@@ -95,9 +102,18 @@ addEventListener('pywebviewready', () => {
   });
 });
 
+// Android: a link shared from the Spotify app.
+function useSharedLink() {
+  const link = window.MzikaAndroid && MzikaAndroid.takeSharedLink();
+  if (link) $('url').value = link;
+}
+
 setTheme('arcade');
-fetch('/api/settings').then(r => r.json()).then(s => {
+useSharedLink();
+request('/api/settings').then(s => {
   $('folder').value = s.folder;
+  $('folder').readOnly = !!s.fixedFolder;
+  if (s.formats) for (const o of [...$('format').options]) if (!s.formats.includes(o.value)) o.remove();
   $('format').value = s.format;
   setTheme(s.theme);
 }).catch(() => {});
