@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mzika Downloader</title>
+  <link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-arcade">
+  <header id="topbar">
+    <h1 class="logo">MZ<span>IKA</span><small>DOWNLOADER</small></h1>
+    <button id="theme" class="px-btn" type="button" title="Change theme">THEME</button>
+  </header>
+
+  <form id="form" class="bezel">
+    <div class="fields">
+      <label>SPOTIFY LINK
+        <input id="url" required autofocus autocomplete="off" spellcheck="false" placeholder="PASTE A PLAYLIST, ALBUM OR SONG LINK">
+      </label>
+      <button id="go" class="px-btn primary">DOWNLOAD</button>
+      <div class="options">
+        <label class="grow">SAVE TO
+          <span class="pick"><input id="folder" required spellcheck="false"><button id="browse" class="px-btn" type="button" hidden>BROWSE</button></span>
+        </label>
+        <label class="format">FORMAT
+          <select id="format"><option value="mp3">MP3</option><option value="m4a">M4A</option><option value="opus">OPUS</option></select>
+        </label>
+      </div>
+    </div>
+    <p class="error" id="formError" role="alert"></p>
+  </form>
+
+  <main id="layout">
+    <section id="stage" class="bezel">
+      <h2 class="panel-title">TAPE DECK</h2>
+      <div id="screen"><canvas id="tape" width="320" height="180" aria-hidden="true"></canvas></div>
+    </section>
+    <section id="side" class="bezel">
+      <h2 class="panel-title">TRACKS <span id="count"></span></h2>
+      <ol id="songs"></ol>
+      <div id="empty" class="empty"><strong class="blink" id="emptyTitle">INSERT TAPE</strong><p id="emptyText">Paste a Spotify link and press DOWNLOAD</p></div>
+    </section>
+  </main>
+
+  <footer id="deck">
+    <img src="icon.png" alt="">
+    <div>
+      <h2 id="name">NO TAPE</h2>
+      <div id="status" role="status">Ready</div>
+      <div class="meter" id="meter" role="progressbar" aria-label="Overall progress" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+      <p class="error" id="jobError" role="alert"></p>
+    </div>
+    <button id="stop" class="px-btn" type="button" hidden>STOP</button>
+  </footer>
+  <script src="tape.js"></script><script src="app.js"></script>
+</body>
+</html>
